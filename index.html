@@ -40,6 +40,7 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       box-shadow: 0 16px 40px rgba(31, 41, 55, 0.08);
+      animation: app-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     h1 {
@@ -68,6 +69,7 @@
     .todo-input:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      transition: border-color 180ms ease, box-shadow 180ms ease;
     }
 
     button {
@@ -82,10 +84,17 @@
       background: var(--primary);
       color: #ffffff;
       font-weight: 700;
+      transition: background 180ms ease, transform 120ms ease, box-shadow 180ms ease;
     }
 
     .add-button:hover {
       background: var(--primary-hover);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .add-button:active {
+      transform: translateY(1px) scale(0.98);
     }
 
     .todo-list {
@@ -101,6 +110,8 @@
       min-height: 52px;
       padding: 8px 4px;
       border-bottom: 1px solid var(--border);
+      animation: todo-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: background 180ms ease, opacity 220ms ease, transform 220ms ease, max-height 220ms ease;
     }
 
     .todo-item:last-child {
@@ -112,15 +123,22 @@
       height: 18px;
       accent-color: var(--success);
       cursor: pointer;
+      transition: transform 150ms ease;
+    }
+
+    .todo-checkbox:active {
+      transform: scale(0.82);
     }
 
     .todo-text {
       flex: 1;
       overflow-wrap: anywhere;
+      transition: color 180ms ease, opacity 180ms ease, transform 180ms ease;
     }
 
     .todo-item.completed .todo-text {
       color: var(--muted);
+      opacity: 0.72;
       text-decoration: line-through;
     }
 
@@ -131,11 +149,22 @@
       color: var(--muted);
       font-size: 1.25rem;
       line-height: 1;
+      transition: background 180ms ease, color 180ms ease, transform 120ms ease;
     }
 
     .delete-button:hover {
       background: #fee2e2;
       color: var(--danger);
+      transform: rotate(8deg) scale(1.08);
+    }
+
+    .todo-item.removing {
+      max-height: 0;
+      min-height: 0;
+      opacity: 0;
+      transform: translateX(24px);
+      border-bottom-color: transparent;
+      overflow: hidden;
     }
 
     .empty-state {
@@ -148,6 +177,29 @@
       margin: 18px 0 0;
       color: var(--muted);
       font-size: 0.9rem;
+      transition: opacity 180ms ease;
+    }
+
+    @keyframes app-enter {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes todo-enter {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     @media (max-width: 520px) {
@@ -167,6 +219,17 @@
 
       .add-button {
         height: 46px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
       }
     }
   </style>
@@ -245,9 +308,12 @@
         deleteButton.textContent = "\u00d7";
         deleteButton.setAttribute("aria-label", `Delete "${todo.text}"`);
         deleteButton.addEventListener("click", () => {
-          todos = todos.filter((candidate) => candidate.id !== todo.id);
-          saveTodos();
-          renderTodos();
+          item.classList.add("removing");
+          window.setTimeout(() => {
+            todos = todos.filter((candidate) => candidate.id !== todo.id);
+            saveTodos();
+            renderTodos();
+          }, 220);
         });
 
         item.append(checkbox, text, deleteButton);
