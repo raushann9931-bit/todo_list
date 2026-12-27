@@ -25,12 +25,73 @@
     body {
       margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       background: var(--background);
       color: var(--text);
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .navbar {
+      width: 100%;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(24px, calc((100% - 680px) / 2));
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(31, 41, 55, 0.05);
+      animation: app-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .navbar-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.1rem;
+    }
+
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-weight: 700;
+      text-decoration: none;
+      transition: color 180ms ease, background 180ms ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .page-content {
+      width: 100%;
+      display: grid;
+      place-items: start center;
+      padding: 24px;
     }
 
     .todo-app {
@@ -204,6 +265,19 @@
 
     @media (max-width: 520px) {
       body {
+        align-items: stretch;
+      }
+
+      .navbar {
+        height: 60px;
+        padding: 0 12px;
+      }
+
+      .nav-link {
+        display: none;
+      }
+
+      .page-content {
         align-items: start;
         padding: 12px;
       }
@@ -235,25 +309,38 @@
   </style>
 </head>
 <body>
-  <main class="todo-app">
-    <h1>My Todo List</h1>
+  <nav class="navbar" aria-label="Main navigation">
+    <a class="navbar-brand" href="#" aria-label="Todo List home">
+      <span class="navbar-mark" aria-hidden="true">&#10003;</span>
+      <span>Todo List</span>
+    </a>
+    <div class="navbar-actions">
+      <a class="nav-link active" href="#" aria-current="page">Tasks</a>
+      <a class="nav-link" href="#todo-form">Add Task</a>
+    </div>
+  </nav>
 
-    <form class="todo-form" id="todo-form">
-      <input
-        class="todo-input"
-        id="todo-input"
-        type="text"
-        placeholder="What needs to be done?"
-        autocomplete="off"
-        aria-label="New todo"
-        required
-      >
-      <button class="add-button" type="submit">Add Task</button>
-    </form>
+  <main class="page-content">
+    <section class="todo-app" aria-labelledby="todo-heading">
+      <h1 id="todo-heading">My Todo List</h1>
 
-    <ul class="todo-list" id="todo-list" aria-live="polite"></ul>
-    <p class="empty-state" id="empty-state">No tasks yet. Add one above!</p>
-    <p class="todo-summary" id="todo-summary"></p>
+      <form class="todo-form" id="todo-form">
+        <input
+          class="todo-input"
+          id="todo-input"
+          type="text"
+          placeholder="What needs to be done?"
+          autocomplete="off"
+          aria-label="New todo"
+          required
+        >
+        <button class="add-button" type="submit">Add Task</button>
+      </form>
+
+      <ul class="todo-list" id="todo-list" aria-live="polite"></ul>
+      <p class="empty-state" id="empty-state">No tasks yet. Add one above!</p>
+      <p class="todo-summary" id="todo-summary"></p>
+    </section>
   </main>
 
   <script>
