@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Todo List</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dfe4ec;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--background);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .todo-app {
+      width: min(680px, 100%);
+      padding: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(31, 41, 55, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: 2rem;
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .todo-input {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    .todo-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .add-button {
+      padding: 0 18px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .add-button:hover {
+      background: var(--primary-hover);
+    }
+
+    .todo-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 52px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .todo-item:last-child {
+      border-bottom: 0;
+    }
+
+    .todo-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .todo-text {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .todo-item.completed .todo-text {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      width: 34px;
+      height: 34px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .delete-button:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .empty-state {
+      margin: 28px 0 8px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .todo-summary {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        align-items: start;
+        padding: 12px;
+      }
+
+      .todo-app {
+        padding: 20px;
+        border-radius: 14px;
+      }
+
+      .todo-form {
+        flex-direction: column;
+      }
+
+      .add-button {
+        height: 46px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="todo-app">
+    <h1>My Todo List</h1>
+
+    <form class="todo-form" id="todo-form">
+      <input
+        class="todo-input"
+        id="todo-input"
+        type="text"
+        placeholder="What needs to be done?"
+        autocomplete="off"
+        aria-label="New todo"
+        required
+      >
+      <button class="add-button" type="submit">Add Task</button>
+    </form>
+
+    <ul class="todo-list" id="todo-list" aria-live="polite"></ul>
+    <p class="empty-state" id="empty-state">No tasks yet. Add one above!</p>
+    <p class="todo-summary" id="todo-summary"></p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "todo-list-tasks";
+
+    const form = document.getElementById("todo-form");
+    const input = document.getElementById("todo-input");
+    const list = document.getElementById("todo-list");
+    const emptyState = document.getElementById("empty-state");
+    const summary = document.getElementById("todo-summary");
+
+    let todos = loadTodos();
+
+    function loadTodos() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTodos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }
+
+    function renderTodos() {
+      list.replaceChildren();
+      emptyState.hidden = todos.length !== 0;
+
+      todos.forEach((todo) => {
+        const item = document.createElement("li");
+        item.className = `todo-item${todo.completed ? " completed" : ""}`;
+
+        const checkbox = document.createElement("input");
+        checkbox.className = "todo-checkbox";
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.setAttribute("aria-label", `Mark "${todo.text}" complete`);
+        checkbox.addEventListener("change", () => {
+          todo.completed = checkbox.checked;
+          saveTodos();
+          renderTodos();
+        });
+
+        const text = document.createElement("span");
+        text.className = "todo-text";
+        text.textContent = todo.text;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.type = "button";
+        deleteButton.textContent = "\u00d7";
+        deleteButton.setAttribute("aria-label", `Delete "${todo.text}"`);
+        deleteButton.addEventListener("click", () => {
+          todos = todos.filter((candidate) => candidate.id !== todo.id);
+          saveTodos();
+          renderTodos();
+        });
+
+        item.append(checkbox, text, deleteButton);
+        list.append(item);
+      });
+
+      const remaining = todos.filter((todo) => !todo.completed).length;
+      summary.textContent = todos.length
+        ? `${remaining} of ${todos.length} task${todos.length === 1 ? "" : "s"} remaining`
+        : "";
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const text = input.value.trim();
+      if (!text) return;
+
+      todos.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        text,
+        completed: false
+      });
+
+      input.value = "";
+      saveTodos();
+      renderTodos();
+      input.focus();
+    });
+
+    renderTodos();
+  </script>
+</body>
+</html>
