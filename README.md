@@ -1,4 +1,4 @@
-# Todo List
+# Todo List App
 
 A simple, responsive todo list that runs entirely in the browser. Tasks are saved automatically in `localStorage`.
 
